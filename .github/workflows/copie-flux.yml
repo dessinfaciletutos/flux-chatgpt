@@ -31,8 +31,10 @@ jobs:
           while read -r code url; do
             [ -z "${code:-}" ] && continue
             tmp="$(mktemp)"
-            if curl -fsSL --retry 3 --retry-delay 20 --max-time 120 \
-                 -A "Mozilla/5.0 (compatible; DessinFacileFeedCopy/1.0)" \
+            if curl -fsSL --compressed --retry 3 --retry-delay 20 --max-time 120 \
+                 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36" \
+                 -H "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" \
+                 -H "Accept-Language: fr-FR,fr;q=0.9,en;q=0.8" \
                  -o "$tmp" "$url" \
                && head -c 8 "$tmp" | grep -q '^item_id,' \
                && [ "$(grep -c '^"' "$tmp")" -ge 10 ]; then
@@ -43,6 +45,7 @@ jobs:
               ok=$((ok+1))
             else
               echo "::warning::Échec $code : ancien fichier conservé"
+              curl -s -o /dev/null -D - --max-time 30 "$url" | head -15 || true
               rapport="$rapport $code=ECHEC"
               ko=$((ko+1))
             fi
