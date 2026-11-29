@@ -1,0 +1,65 @@
+name: Copie des flux ChatGPT
+
+# Recopie chaque nuit les 10 flux produits des sites Dessin Facile Tutos
+# (modèle de thème collection.chatgpt-feed) dans flux/feed-<langue>.csv,
+# servis par GitHub Pages pour les fiches ChatGPT Business.
+on:
+  schedule:
+    - cron: "17 23 * * *"   # 0 h 17 à Paris en hiver (1 h 17 en été), avant l'import ChatGPT
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copie-flux
+  cancel-in-progress: false
+
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Télécharger les 10 flux
+        run: |
+          set -u
+          mkdir -p flux
+          ok=0
+          ko=0
+          rapport=""
+          while read -r code url; do
+            [ -z "${code:-}" ] && continue
+            tmp="$(mktemp)"
+            if curl -fsSL --retry 3 --retry-delay 20 --max-time 120 \
+                 -A "Mozilla/5.0 (compatible; DessinFacileFeedCopy/1.0)" \
+                 -o "$tmp" "$url" \
+               && head -c 8 "$tmp" | grep -q '^item_id,' \
+               && [ "$(grep -c '^"' "$tmp")" -ge 10 ]; then
+              grep -v '^[[:space:]]*$' "$tmp" > "flux/feed-$code.csv"
+              n=$(( $(wc -l < "flux/feed-$code.csv") - 1 ))
+              echo "OK $code : $n lignes"
+              rapport="$rapport $code=$n"
+              ok=$((ok+1))
+            else
+              echo "::warning::Échec $code : ancien fichier conservé"
+              rapport="$rapport $code=ECHEC"
+              ko=$((ko+1))
+            fi
+            rm -f "$tmp"
+          done < sources.txt
+          date -u +"%Y-%m-%dT%H:%M:%SZ$rapport" > flux/derniere-copie.txt
+          echo "Réussis : $ok, échecs : $ko"
+          [ "$ok" -gt 0 ]
+
+      - name: Enregistrer
+        run: |
+          git config user.name "flux-bot"
+          git config user.email "flux-bot@users.noreply.github.com"
+          git add flux
+          if git diff --cached --quiet; then
+            echo "Aucun changement"
+          else
+            git commit -m "Flux du $(date -u +%F)"
+            git push
+          fi

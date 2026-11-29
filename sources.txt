@@ -1,0 +1,10 @@
+fr https://dessinfaciletutos.com/collections/all?view=chatgpt-feed&country=FR&file=feed.csv
+en https://easydrawingtricks.com/collections/all?view=chatgpt-feed&country=US&file=feed.csv
+es https://dibujofaciltrucos.com/collections/all?view=chatgpt-feed&country=ES&file=feed.csv
+de https://einfachzeichnentricks.com/collections/all?view=chatgpt-feed&country=DE&file=feed.csv
+it https://disegnofaciletrucchi.com/collections/all?view=chatgpt-feed&country=IT&file=feed.csv
+pt https://desenhofaciltruques.com/collections/all?view=chatgpt-feed&country=PT&file=feed.csv
+nl https://makkelijktekenentrucs.com/collections/all?view=chatgpt-feed&country=NL&file=feed.csv
+sv https://ritaenkeltknep.com/collections/all?view=chatgpt-feed&country=SE&file=feed.csv
+pl https://latwerysowanietriki.com/collections/all?view=chatgpt-feed&country=PL&file=feed.csv
+ja https://kantanoekakiurawaza.com/collections/all?view=chatgpt-feed&country=JP&file=feed.csv
