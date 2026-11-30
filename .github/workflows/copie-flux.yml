@@ -5,7 +5,7 @@ name: Copie des flux ChatGPT
 # servis par GitHub Pages pour les fiches ChatGPT Business.
 on:
   schedule:
-    - cron: "17 23 * * *"   # 0 h 17 à Paris en hiver (1 h 17 en été), avant l'import ChatGPT
+    - cron: "43 19 * * *"   # 20 h 43 à Paris en hiver (21 h 43 en été) : GitHub retarde parfois de plusieurs heures, la copie doit être faite avant l'import ChatGPT de 1 h
   workflow_dispatch:
 
 permissions:
